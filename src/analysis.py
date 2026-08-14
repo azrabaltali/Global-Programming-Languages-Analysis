@@ -1,0 +1,5 @@
+import pandas as pd
+
+df = pd.read_csv("../data/global_programming_languages_dataset_2020_2026.csv")
+
+print(df.head())
