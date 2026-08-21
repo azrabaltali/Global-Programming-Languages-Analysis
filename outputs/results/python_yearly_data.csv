@@ -1,8 +1,0 @@
-language,year,creator,first_release,typing_discipline,paradigm,github_repositories,stackoverflow_questions,tiobe_rank,pypl_rank,github_stars,average_salary_usd,learning_difficulty,performance_score,ai_popularity_score,web_development_score,data_science_score,mobile_score,game_dev_score,embedded_score,demand_score
-Python,2020,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",191362,148794,1,1,26059,113424.84,3.12,45.13,95.88,55.51,96.74,14.93,16.59,13.52,49.56
-Python,2021,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",208770,144722,1,1,35945,121690.3,2.95,46.06,96.42,54.26,97.24,19.89,19.38,8.29,49.5
-Python,2022,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",250472,162426,1,1,36343,122747.0,3.1,46.49,100.0,57.46,100.0,14.54,16.64,6.7,51.75
-Python,2023,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",245457,178948,1,1,43474,130624.34,2.95,44.06,100.0,57.72,100.0,16.16,22.53,4.17,49.96
-Python,2024,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",258788,203992,1,1,40350,132698.19,2.93,46.72,100.0,55.65,100.0,17.84,23.17,8.61,51.91
-Python,2025,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",277522,210464,1,1,49998,141124.7,2.9,44.27,96.6,53.29,100.0,17.5,18.76,11.83,52.44
-Python,2026,Guido van Rossum,1991,Dynamic,"Multi-paradigm (OOP, Functional, Procedural)",311682,221399,1,1,56477,144721.19,2.78,42.35,100.0,57.66,100.0,13.31,19.68,3.25,52.77

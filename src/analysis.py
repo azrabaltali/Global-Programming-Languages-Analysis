@@ -3,221 +3,62 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 
-# -----------------------------
-# DOSYA YOLLARI
-# -----------------------------
-
+# Dataset yolu
 DATA_PATH = "../data/global_programming_languages_dataset_2020_2026.csv"
 
-OUTPUT_DIR = Path("../outputs")
-FIGURES_DIR = OUTPUT_DIR / "figures"
-RESULTS_DIR = OUTPUT_DIR / "results"
-
-FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+# Grafiklerin kaydedileceği klasör
+OUTPUT_DIR = Path("../outputs/figures")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
-# -----------------------------
-# VERİYİ OKUMA
-# -----------------------------
-
+# Dataset'i oku
 df = pd.read_csv(DATA_PATH)
 
 
-# -----------------------------
-# VERİYİ TANIMA
-# -----------------------------
-
-print("Dataset shape:")
-print(df.shape)
-
-print("\nDataset columns:")
-print(df.columns.tolist())
-
-print("\nMissing values:")
-print(df.isnull().sum())
+# Kullanıcıdan programlama dili al
+language_input = input("Bir programlama dili girin: ").strip()
 
 
-# -----------------------------
-# 1. PROGRAMLAMA DİLLERİ
-# -----------------------------
-
-print("\nProgramming languages:")
-print(df["language"].unique())
-
-print("\nNumber of programming languages:")
-print(df["language"].nunique())
+# Kullanıcının yazdığı dili dataset içerisinde ara
+language_data = df[
+    df["language"].str.lower() == language_input.lower()
+]
 
 
-# -----------------------------
-# 2. YILLAR
-# -----------------------------
+# Dil bulunamadıysa
+if language_data.empty:
 
-print("\nYears:")
-print(df["year"].unique())
+    print(f"\n'{language_input}' dataset içerisinde bulunamadı.")
+    print("\nMevcut diller:")
 
-print("\nNumber of records per year:")
-print(df["year"].value_counts().sort_index())
+    print(df["language"].unique())
 
+else:
 
-# -----------------------------
-# 3. GENEL İSTATİSTİKLER
-# -----------------------------
+    # Dataset'teki gerçek dil adını al
+    language_name = language_data["language"].iloc[0]
 
-print("\nDescriptive statistics:")
-print(df.describe())
+    print(f"\n{language_name} için analiz hazırlanıyor...")
 
 
-# -----------------------------
-# 4. DEMAND SCORE ANALİZİ
-# -----------------------------
-
-language_demand = (
-    df.groupby("language", as_index=False)["demand_score"]
-    .mean()
-    .sort_values("demand_score", ascending=False)
-)
-
-print("\nTop programming languages by demand:")
-print(language_demand.head(10))
+    # Dil için klasör oluştur
+    language_folder = OUTPUT_DIR / language_name
+    language_folder.mkdir(parents=True, exist_ok=True)
 
 
-# Sonuçları CSV olarak kaydet
-language_demand.to_csv(
-    RESULTS_DIR / "average_demand_by_language.csv",
-    index=False
-)
-
-
-# Grafik
-top10_demand = language_demand.head(10)
-
-plt.figure(figsize=(10, 6))
-
-plt.bar(
-    top10_demand["language"],
-    top10_demand["demand_score"]
-)
-
-plt.title("Top 10 Programming Languages by Demand Score")
-plt.xlabel("Programming Language")
-plt.ylabel("Average Demand Score")
-
-plt.xticks(rotation=45, ha="right")
-
-plt.tight_layout()
-
-plt.savefig(
-    FIGURES_DIR / "top_10_demand_languages.png",
-    dpi=150
-)
-
-plt.close()
-
-
-# -----------------------------
-# 5. ORTALAMA MAAŞ ANALİZİ
-# -----------------------------
-
-language_salary = (
-    df.groupby("language", as_index=False)["average_salary_usd"]
-    .mean()
-    .sort_values("average_salary_usd", ascending=False)
-)
-
-print("\nTop programming languages by average salary:")
-print(language_salary.head(10))
-
-
-language_salary.to_csv(
-    RESULTS_DIR / "average_salary_by_language.csv",
-    index=False
-)
-
-
-# -----------------------------
-# 6. AI POPULARITY ANALİZİ
-# -----------------------------
-
-language_ai = (
-    df.groupby("language", as_index=False)["ai_popularity_score"]
-    .mean()
-    .sort_values("ai_popularity_score", ascending=False)
-)
-
-print("\nTop programming languages for AI:")
-print(language_ai.head(10))
-
-
-language_ai.to_csv(
-    RESULTS_DIR / "average_ai_popularity_by_language.csv",
-    index=False
-)
-
-
-# AI grafiği
-
-top10_ai = language_ai.head(10)
-
-plt.figure(figsize=(10, 6))
-
-plt.bar(
-    top10_ai["language"],
-    top10_ai["ai_popularity_score"]
-)
-
-plt.title("Top 10 Programming Languages by AI Popularity")
-plt.xlabel("Programming Language")
-plt.ylabel("AI Popularity Score")
-
-plt.xticks(rotation=45, ha="right")
-
-plt.tight_layout()
-
-plt.savefig(
-    FIGURES_DIR / "top_10_ai_languages.png",
-    dpi=150
-)
-
-plt.close()
-
-
-# -----------------------------
-# 7. PYTHON ANALİZİ
-# -----------------------------
-
-python_data = (
-    df[df["language"].str.lower() == "python"]
-    .sort_values("year")
-)
-
-print("\nPython data:")
-print(python_data)
-
-
-# Python sonuçlarını kaydet
-
-python_data.to_csv(
-    RESULTS_DIR / "python_yearly_data.csv",
-    index=False
-)
-
-
-# -----------------------------
-# 8. PYTHON DEMAND TRENDİ
-# -----------------------------
-
-if not python_data.empty:
+    # --------------------------------
+    # 1. Demand Score
+    # --------------------------------
 
     plt.figure(figsize=(10, 6))
 
     plt.plot(
-        python_data["year"],
-        python_data["demand_score"],
+        language_data["year"],
+        language_data["demand_score"],
         marker="o"
     )
 
-    plt.title("Python Demand Score (2020–2026)")
+    plt.title(f"{language_name} - Demand Score")
     plt.xlabel("Year")
     plt.ylabel("Demand Score")
 
@@ -226,28 +67,25 @@ if not python_data.empty:
     plt.tight_layout()
 
     plt.savefig(
-        FIGURES_DIR / "python_demand_trend.png",
-        dpi=150
+        language_folder / "demand_score.png"
     )
 
     plt.close()
 
 
-# -----------------------------
-# 9. PYTHON AI TRENDİ
-# -----------------------------
-
-if not python_data.empty:
+    # --------------------------------
+    # 2. AI Popularity
+    # --------------------------------
 
     plt.figure(figsize=(10, 6))
 
     plt.plot(
-        python_data["year"],
-        python_data["ai_popularity_score"],
+        language_data["year"],
+        language_data["ai_popularity_score"],
         marker="o"
     )
 
-    plt.title("Python AI Popularity Score (2020–2026)")
+    plt.title(f"{language_name} - AI Popularity Score")
     plt.xlabel("Year")
     plt.ylabel("AI Popularity Score")
 
@@ -256,67 +94,108 @@ if not python_data.empty:
     plt.tight_layout()
 
     plt.savefig(
-        FIGURES_DIR / "python_ai_trend.png",
-        dpi=150
+        language_folder / "ai_popularity.png"
     )
 
     plt.close()
 
 
-# -----------------------------
-# 10. KULLANIM ALANLARI
-# -----------------------------
+    # --------------------------------
+    # 3. GitHub Stars
+    # --------------------------------
 
-usage_columns = [
-    "ai_popularity_score",
-    "web_development_score",
-    "data_science_score",
-    "mobile_score",
-    "game_dev_score",
-    "embedded_score"
-]
+    plt.figure(figsize=(10, 6))
 
-usage_means = (
-    df[usage_columns]
-    .mean()
-    .sort_values(ascending=False)
-)
+    plt.plot(
+        language_data["year"],
+        language_data["github_stars"],
+        marker="o"
+    )
 
-print("\nAverage scores by technology area:")
-print(usage_means)
+    plt.title(f"{language_name} - GitHub Stars")
+    plt.xlabel("Year")
+    plt.ylabel("GitHub Stars")
 
+    plt.grid(True, alpha=0.3)
 
-usage_result = usage_means.reset_index()
+    plt.tight_layout()
 
-usage_result.columns = [
-    "technology_area",
-    "average_score"
-]
+    plt.savefig(
+        language_folder / "github_stars.png"
+    )
+
+    plt.close()
 
 
-usage_result.to_csv(
-    RESULTS_DIR / "average_usage_area_scores.csv",
-    index=False
-)
+    # --------------------------------
+    # 4. Average Salary
+    # --------------------------------
+
+    plt.figure(figsize=(10, 6))
+
+    plt.plot(
+        language_data["year"],
+        language_data["average_salary_usd"],
+        marker="o"
+    )
+
+    plt.title(f"{language_name} - Average Salary")
+    plt.xlabel("Year")
+    plt.ylabel("Average Salary (USD)")
+
+    plt.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+
+    plt.savefig(
+        language_folder / "average_salary.png"
+    )
+
+    plt.close()
 
 
-# -----------------------------
-# 11. PROJE TAMAMLANDI
-# -----------------------------
+    # --------------------------------
+    # 5. Technology Areas
+    # --------------------------------
 
-print("\n--------------------------------")
-print("Analysis completed successfully!")
-print("--------------------------------")
+    technology_columns = [
+        "ai_popularity_score",
+        "web_development_score",
+        "data_science_score",
+        "mobile_score",
+        "game_dev_score",
+        "embedded_score"
+    ]
 
-print("\nFigures saved to:")
-print(FIGURES_DIR.resolve())
+    technology_scores = language_data[
+        technology_columns
+    ].mean()
 
-print("\nResults saved to:")
-print(RESULTS_DIR.resolve())
-# Exploratory Data Analysis (EDA)
-#Mantığımız:
+    plt.figure(figsize=(10, 6))
 
-#"Bu veri setinin içinde tam olarak ne var?"
-#"Veriler düzgün mü?"
-#"Hangi sütunları kullanabiliriz?"
-#"Sonra hangi soruları araştırabiliriz?"
+    plt.bar(
+        technology_scores.index,
+        technology_scores.values
+    )
+
+    plt.title(f"{language_name} - Technology Areas")
+    plt.xlabel("Technology Area")
+    plt.ylabel("Average Score")
+
+    plt.xticks(
+        rotation=45,
+        ha="right"
+    )
+
+    plt.tight_layout()
+
+    plt.savefig(
+        language_folder / "technology_areas.png"
+    )
+
+    plt.close()
+
+
+    print("\nAnaliz tamamlandı!")
+    print(f"Grafikler şu klasöre kaydedildi:")
+    print(language_folder.resolve())
